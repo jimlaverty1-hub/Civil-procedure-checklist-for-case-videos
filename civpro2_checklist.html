@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Civ Pro II">
+<title>Civil Procedure II — Case Videos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EC;
+    --surface: #FDFCF9;
+    --border: #DDD8CE;
+    --text: #1A1814;
+    --muted: #7A756A;
+    --accent: #2D5016;
+    --accent-light: #EAF3DE;
+    --check-bg: #3B6D11;
+    --strike: #9E9A92;
+    --ring: rgba(59,109,17,0.25);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 0 0 80px;
+  }
+
+  .hero {
+    padding: 48px 24px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--check-bg);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .reset-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+  }
+
+  .reset-btn:active { background: var(--bg); }
+
+  .list {
+    padding: 12px 16px;
+  }
+
+  .case-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.12s;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .case-item:last-child { border-bottom: none; }
+  .case-item:active { background: var(--accent-light); }
+
+  .case-item.done { background: transparent; }
+
+  .num {
+    font-size: 12px;
+    color: var(--strike);
+    min-width: 22px;
+    padding-top: 3px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .check {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+    margin-top: 1px;
+    background: var(--surface);
+  }
+
+  .case-item.done .check {
+    background: var(--check-bg);
+    border-color: var(--check-bg);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .check svg { display: none; }
+  .case-item.done .check svg { display: block; }
+
+  .name {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+    padding-top: 2px;
+    transition: color 0.2s;
+    font-style: italic;
+  }
+
+  .case-item.done .name {
+    color: var(--strike);
+    text-decoration: line-through;
+    text-decoration-color: var(--border);
+    font-style: italic;
+  }
+
+  .done-banner {
+    display: none;
+    margin: 24px 16px 0;
+    background: var(--accent-light);
+    border: 1px solid #C0DD97;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+
+  .done-banner.show { display: block; }
+
+  .done-banner p {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .done-banner span {
+    font-size: 13px;
+    color: #3B6D11;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141410;
+      --surface: #1C1C18;
+      --border: #2E2E28;
+      --text: #F0EDE6;
+      --muted: #7A756A;
+      --accent: #97C459;
+      --accent-light: #1A2A0A;
+      --check-bg: #639922;
+      --strike: #4A4842;
+      --ring: rgba(99,153,34,0.2);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Civil Procedure II</div>
+    <div class="hero-title">Case Law Videos</div>
+    <div class="progress-row">
+      <div class="progress-track">
+        <div class="progress-fill" id="bar"></div>
+      </div>
+      <span class="progress-text" id="prog">0 / 41</span>
+      <button class="reset-btn" onclick="resetAll()">Reset</button>
+    </div>
+  </div>
+
+  <div class="done-banner" id="banner">
+    <p>All done.</p>
+    <span>You've watched all 41 case videos.</span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+</div>
+
+<script>
+const cases = [
+  "Liberty Mutual Insurance Co. v. Wetzel",
+  "Lauro Lines s.r.l. v. Chasser",
+  "Anderson v. Bessemer City",
+  "Van Zee v. Hanson",
+  "Hawkins v. Masters Farms, Inc.",
+  "Pennoyer v. Neff",
+  "International Shoe v. Washington",
+  "McGee v. International Life Insurance Co.",
+  "Hanson v. Denckla",
+  "World-Wide Volkswagen Corp. v. Woodson",
+  "J. McIntyre Machinery, Ltd v. Nicastro",
+  "Goodyear Dunlop Tires Operations, S.A. v. Brown",
+  "Daimler AG v. Bauman",
+  "Ford Motor Co. v. Montana Eighth Judicial District Court",
+  "Burnham v. Superior Court",
+  "Carnival Cruise Lines, Inc. v. Shute",
+  "Mullane v. Central Hanover Bank & Trust Co.",
+  "Baidoo v. Blood-Dzraku",
+  "Gibbons v. Brown",
+  "Piper Aircraft Co. v. Reyno",
+  "Atlantic Marine Construction Co. v. United States District Court",
+  "Louisville & Nashville Railroad v. Mottley",
+  "Redner v. Sanders",
+  "Hertz Corp. v. Friend",
+  "In re Ameriquest Mortgage Co. Mortgage Lending Practices Litigation",
+  "Szendrey-Ramos v. First Bancorp",
+  "Keller Logistics Group, Inc. v. Navistar, Inc.",
+  "Erie Railroad Co. v. Tompkins",
+  "Guaranty Trust Co. v. York",
+  "McKesson v. Doe",
+  "Hanna v. Plumer",
+  "Troupe v. C & S Wholesale Grocers, Inc.",
+  "Lucy Webb Hayes National Training School v. Geoghegan",
+  "Detroit Will Breathe v. City of Detroit",
+  "Fuentes v. Shevin",
+  "Frier v. City of Vandalia",
+  "Semtek Int'l Inc. v. Lockheed Martin Corp.",
+  "Taylor v. Sturgell",
+  "Gargallo v. Merrill Lynch",
+  "Illinois Central Gulf Railroad v. Parks",
+  "Parklane Hosiery Co. v. Shore"
+];
+
+const KEY = "civpro2_v1";
+let done = [];
+
+try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e) { done = []; }
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {} }
+
+function toggle(i) {
+  const idx = done.indexOf(i);
+  if (idx === -1) done.push(i); else done.splice(idx, 1);
+  save();
+  render();
+}
+
+function resetAll() {
+  if (!confirm("Reset all progress?")) return;
+  done = [];
+  save();
+  render();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = cases.map((c, i) => {
+    const isDone = done.includes(i);
+    return `<div class="case-item${isDone ? " done" : ""}" onclick="toggle(${i})">
+      <span class="num">${i + 1}</span>
+      <div class="check">
+        <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+          <path d="M1.5 4.5L4.5 7.5L10.5 1.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="name">${c}</span>
+    </div>`;
+  }).join("");
+
+  const pct = Math.round(done.length / cases.length * 100);
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("prog").textContent = done.length + " / " + cases.length;
+  document.getElementById("banner").classList.toggle("show", done.length === cases.length);
+}
+
+render();
+</script>
+</body>
+</html>
